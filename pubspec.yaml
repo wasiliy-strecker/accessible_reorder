@@ -1,6 +1,9 @@
 name: accessible_reorder
 description: Accessible, state-management-agnostic reordering for Flutter lists and grids.
 version: 0.1.0
+homepage: https://github.com/wasiliy-strecker/accessible_reorder
+repository: https://github.com/wasiliy-strecker/accessible_reorder
+issue_tracker: https://github.com/wasiliy-strecker/accessible_reorder/issues
 publish_to: none
 
 environment:

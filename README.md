@@ -1,13 +1,15 @@
 # accessible_reorder
 
+[![CI](https://github.com/wasiliy-strecker/accessible_reorder/actions/workflows/ci.yml/badge.svg)](https://github.com/wasiliy-strecker/accessible_reorder/actions/workflows/ci.yml)
+
 Accessible, state-management-agnostic reordering for Flutter lists and grids.
 
 `accessible_reorder` gives pointer, touch, keyboard, and assistive-technology
 users the same reorder capabilities. The package owns only temporary interaction
 state; your application remains the source of truth.
 
-> Status: local `0.1.0` portfolio release. Publishing is intentionally disabled
-> until the repository URL and package metadata are finalized.
+> Version `0.1.0` is distributed from this repository. Publication to pub.dev
+> remains intentionally disabled for the initial GitHub release.
 
 ![The accessible_reorder catalog showing a responsive reorderable palette grid](docs/images/catalog-grid-dark.png)
 
@@ -34,9 +36,19 @@ dependency beyond Flutter.
 - Controlled state that works with `setState`, Riverpod, BLoC, or any store
 - Edge auto-scroll and lazy rendering for large collections
 
-## Install locally
+## Install from GitHub
 
-Until the package is published, add it as a path dependency:
+Pin the package to the `v0.1.0` release tag:
+
+```yaml
+dependencies:
+  accessible_reorder:
+    git:
+      url: https://github.com/wasiliy-strecker/accessible_reorder.git
+      ref: v0.1.0
+```
+
+For local package development, use a path dependency instead:
 
 ```yaml
 dependencies:
