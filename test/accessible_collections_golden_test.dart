@@ -28,7 +28,7 @@ void main() {
         find.byKey(const ValueKey('golden-surface')),
         matchesGoldenFile('goldens/collections_${variant.name}.png'),
       );
-    });
+    }, tags: 'golden');
   }
 }
 
