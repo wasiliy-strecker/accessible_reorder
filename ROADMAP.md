@@ -10,9 +10,9 @@ large surface area.
   rendering or keyboard predictability.
 - Validate nested-scroll and desktop trackpad edge cases.
 - Add a documented migration and deprecation policy.
-- Finalize repository links, package screenshots, example media, and pub.dev
-  metadata before enabling publication.
-- Publish an API reference and accessibility conformance statement.
+- Publish the manually validated GitHub release to pub.dev.
+- Publish an accessibility conformance statement after the platform matrix has
+  been exercised with assistive technology.
 
 ## Under consideration
 

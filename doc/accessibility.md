@@ -66,9 +66,9 @@ golden states.
 
 Automated semantics tests do not replace real assistive-technology testing.
 
-## Manual release matrix
+## Manual publication matrix
 
-Before a stable release, validate at least:
+Before publishing a GitHub release to pub.dev, validate at least:
 
 | Platform | Input or service | Scenarios |
 | --- | --- | --- |

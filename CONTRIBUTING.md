@@ -47,7 +47,8 @@ changes normally require tests for more than one input mechanism. Accessibility
 changes should verify the semantics tree and, where possible, announcements,
 focus, high contrast, reduced motion, and text scaling.
 
-Before a release, manually exercise the catalog with:
+Before publishing a GitHub release to pub.dev, manually exercise the catalog
+with:
 
 - Keyboard-only navigation on desktop or web
 - TalkBack on Android

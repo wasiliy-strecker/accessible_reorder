@@ -8,10 +8,10 @@ Accessible, state-management-agnostic reordering for Flutter lists and grids.
 users the same reorder capabilities. The package owns only temporary interaction
 state; your application remains the source of truth.
 
-> Version `0.1.0` is distributed from this repository. Publication to pub.dev
-> remains intentionally disabled for the initial GitHub release.
+> Version `0.1.1` is released on GitHub first. Publication to pub.dev follows
+> manual platform validation of this exact tag.
 
-![The accessible_reorder catalog showing a responsive reorderable palette grid](docs/images/catalog-grid-dark.png)
+![The accessible_reorder catalog showing a responsive reorderable palette grid](https://raw.githubusercontent.com/wasiliy-strecker/accessible_reorder/v0.1.1/doc/images/catalog-grid-dark.png)
 
 ## Why this package
 
@@ -36,19 +36,29 @@ dependency beyond Flutter.
 - Controlled state that works with `setState`, Riverpod, BLoC, or any store
 - Edge auto-scroll and lazy rendering for large collections
 
-## Install from GitHub
+## Installation
 
-Pin the package to the `v0.1.0` release tag:
+### GitHub release
+
+Pin the package to the immutable `v0.1.1` release tag:
 
 ```yaml
 dependencies:
   accessible_reorder:
     git:
       url: https://github.com/wasiliy-strecker/accessible_reorder.git
-      ref: v0.1.0
+      ref: v0.1.1
 ```
 
-For local package development, use a path dependency instead:
+### pub.dev
+
+After registry publication, install the same validated version with:
+
+```sh
+flutter pub add accessible_reorder
+```
+
+For local package development, use a path dependency:
 
 ```yaml
 dependencies:
@@ -181,11 +191,12 @@ No `intl` dependency is imposed on the host application.
 
 ## Architecture and accessibility
 
-- [Accessibility contract](docs/accessibility.md)
-- [Architecture and data flow](docs/architecture.md)
-- [State-management recipes](docs/state-management.md)
-- [Roadmap](ROADMAP.md)
-- [Contributing](CONTRIBUTING.md)
+- [Accessibility contract](https://github.com/wasiliy-strecker/accessible_reorder/blob/v0.1.1/doc/accessibility.md)
+- [Architecture and data flow](https://github.com/wasiliy-strecker/accessible_reorder/blob/v0.1.1/doc/architecture.md)
+- [State-management recipes](https://github.com/wasiliy-strecker/accessible_reorder/blob/v0.1.1/doc/state-management.md)
+- [Release process](https://github.com/wasiliy-strecker/accessible_reorder/blob/v0.1.1/doc/releasing.md)
+- [Roadmap](https://github.com/wasiliy-strecker/accessible_reorder/blob/v0.1.1/ROADMAP.md)
+- [Contributing](https://github.com/wasiliy-strecker/accessible_reorder/blob/v0.1.1/CONTRIBUTING.md)
 
 ## Run the interactive catalog
 
@@ -204,13 +215,17 @@ in-app keyboard guide.
 ```sh
 dart format --output=none --set-exit-if-changed lib test example/lib example/test
 flutter analyze
-flutter test
+flutter test --coverage --exclude-tags golden
+dart run tool/check_coverage.dart coverage/lcov.info 85
+dart doc
+dart pub publish --dry-run
 cd example && flutter test
 ```
 
 The test suite covers utilities, pointer and long-press drags, keyboard commit
 and rollback, RTL grid movement, semantics actions, policies, large lazy data
-sets, accessibility preferences, and visual golden states.
+sets, accessibility preferences, and visual golden states. CI enforces at least
+85% line coverage and validates the example on every declared platform.
 
 ## Platform support
 
