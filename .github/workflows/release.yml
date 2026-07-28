@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+
+jobs:
+  github-release:
+    name: Validate tag and create GitHub release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v6
+
+      - name: Verify version and changelog
+        shell: bash
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          package_version="$(awk '/^version:/{print $2; exit}' pubspec.yaml)"
+
+          if [[ "$tag_version" != "$package_version" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version $package_version."
+            exit 1
+          fi
+
+          if ! grep -Fq "## $tag_version - " CHANGELOG.md; then
+            echo "CHANGELOG.md has no entry for $tag_version."
+            exit 1
+          fi
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+          flutter-version: 3.44.7
+
+      - name: Validate release archive
+        run: dart pub publish --dry-run
+
+      - name: Extract release notes
+        shell: bash
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          awk -v version="$tag_version" '
+            $0 ~ "^## " version " - " { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+            END { if (!found) exit 1 }
+          ' CHANGELOG.md > release-notes.md
+
+          if [[ ! -s release-notes.md ]]; then
+            echo "Release notes are empty."
+            exit 1
+          fi
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "accessible_reorder ${GITHUB_REF_NAME#v}" \
+            --notes-file release-notes.md

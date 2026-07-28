@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   quality:
-    name: Format, analyze, and test
+    name: Quality and package validation
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Check out repository
@@ -28,7 +28,7 @@ jobs:
         with:
           channel: stable
           cache: true
-          flutter-version: 3.44.6
+          flutter-version: 3.44.7
 
       - name: Resolve package dependencies
         run: flutter pub get
@@ -38,7 +38,7 @@ jobs:
         run: flutter pub get
 
       - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test
+        run: dart format --output=none --set-exit-if-changed lib test example/lib example/test tool
 
       - name: Analyze package
         run: flutter analyze
@@ -50,9 +50,42 @@ jobs:
       - name: Test package
         run: flutter test --coverage --exclude-tags golden
 
+      - name: Enforce line coverage
+        run: dart run tool/check_coverage.dart coverage/lcov.info 85
+
       - name: Test example
         working-directory: example
         run: flutter test
+
+      - name: Generate API documentation
+        run: dart doc
+
+      - name: Validate publish archive
+        run: dart pub publish --dry-run
+
+  minimum-version:
+    name: Flutter 3.44.0 compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Install minimum Flutter version
+        uses: subosito/flutter-action@v2
+        with:
+          cache: true
+          flutter-version: 3.44.0
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Analyze package
+        run: flutter analyze
+
+      - name: Test package
+        run: flutter test --exclude-tags golden
 
   golden-tests:
     name: Visual regression tests
@@ -68,7 +101,7 @@ jobs:
         with:
           channel: stable
           cache: true
-          flutter-version: 3.44.6
+          flutter-version: 3.44.7
 
       - name: Resolve package dependencies
         run: flutter pub get
@@ -77,9 +110,31 @@ jobs:
         run: flutter test --tags golden test/accessible_collections_golden_test.dart
 
   build-example:
-    name: Build example
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    name: Build example (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Android
+            os: ubuntu-latest
+            command: flutter build apk --debug
+          - platform: iOS
+            os: macos-15
+            command: flutter build ios --simulator --debug
+          - platform: Linux
+            os: ubuntu-latest
+            command: flutter build linux --release
+          - platform: macOS
+            os: macos-15
+            command: flutter build macos --release
+          - platform: Web
+            os: ubuntu-latest
+            command: flutter build web --release
+          - platform: Windows
+            os: windows-latest
+            command: flutter build windows --release
 
     steps:
       - name: Check out repository
@@ -90,16 +145,16 @@ jobs:
         with:
           channel: stable
           cache: true
-          flutter-version: 3.44.6
+          flutter-version: 3.44.7
+
+      - name: Install Linux build dependencies
+        if: matrix.platform == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
 
       - name: Resolve dependencies
         working-directory: example
         run: flutter pub get
 
-      - name: Build web release
+      - name: Build ${{ matrix.platform }}
         working-directory: example
-        run: flutter build web --release
-
-      - name: Build Android debug APK
-        working-directory: example
-        run: flutter build apk --debug
+        run: ${{ matrix.command }}
